@@ -324,8 +324,8 @@ export default function TierListEditor({
   };
 
   return (
-    <div className="w-full min-h-screen">
-      <div className="border-b border-white/8 bg-black/92 backdrop-blur-xl">
+    <div className="w-full min-h-[calc(100vh-4rem)] pb-8">
+      <div className="sticky top-20 z-40 border-b border-white/8 bg-black/92 backdrop-blur-xl">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center gap-3">
           <input
             type="text"

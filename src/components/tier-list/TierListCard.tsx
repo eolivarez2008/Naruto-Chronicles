@@ -8,11 +8,12 @@ import LoginPromptModal from "@/components/ui/LoginPromptModal";
 import SafeImage from "@/components/ui/SafeImage";
 import { TIER_LIST_PACKS } from "@/types/tierlist";
 import type { TierListCard, TierRank } from "@/types/tierlist";
-import { Heart } from "lucide-react";
+import { Globe2, Heart, Lock, Pencil } from "lucide-react";
 
 interface TierListCardProps {
   list: TierListCard & { tiersData?: string };
   index?: number;
+  showEdit?: boolean;
   onLikeToggle?: (id: string, liked: boolean, newCount: number) => void;
 }
 
@@ -130,6 +131,7 @@ function EmptyPreview() {
 export default function TierListCardItem({
   list,
   index = 0,
+  showEdit = false,
   onLikeToggle,
 }: TierListCardProps) {
   const [showLogin, setShowLogin] = useState(false);
@@ -187,6 +189,17 @@ export default function TierListCardItem({
                 </div>
               );
             })()}
+            <div
+              className={`absolute top-2.5 right-2.5 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-bold shadow-lg shadow-black/20 ${
+                list.isPublic
+                  ? "border border-emerald-400/25 bg-emerald-500/15 text-emerald-300"
+                  : "border border-white/10 bg-black/70 text-white/55"
+              }`}
+              title={list.isPublic ? "Visible publiquement" : "Visible uniquement par toi"}
+            >
+              {list.isPublic ? <Globe2 size={11} /> : <Lock size={11} />}
+              {list.isPublic ? "Publique" : "Privée"}
+            </div>
           </div>
         </Link>
 
@@ -236,6 +249,15 @@ export default function TierListCardItem({
             </span>
             {likesCount > 0 && <span>{likesCount}</span>}
           </button>
+          {showEdit && (
+            <Link
+              href={`/tier-list/${list.id}/edit`}
+              title="Modifier cette tier list"
+              className="flex h-7 w-7 items-center justify-center rounded-full border border-white/8 bg-white/4 text-white/35 transition-all hover:border-naruto-orange/30 hover:bg-naruto-orange/10 hover:text-naruto-orange"
+            >
+              <Pencil size={12} />
+            </Link>
+          )}
         </div>
 
         <div className="absolute bottom-0 left-0 right-0 h-0.5 opacity-0 group-hover:opacity-100 transition-opacity bg-naruto-orange" />
