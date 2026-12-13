@@ -18,6 +18,7 @@ import {
   X,
   User,
 } from "lucide-react";
+import { loginHref } from "@/lib/authRedirect";
 
 export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
@@ -85,7 +86,7 @@ export default function Navbar() {
                   <UserMenu />
                 ) : (
                   <Link
-                    href="/profile"
+                    href={loginHref(pathname)}
                     onClick={() => trackEvent(EVENTS.AUTH_LOGIN)}
                     className="p-2 ml-2 rounded-full bg-white/5 text-white/55 hover:text-white hover:bg-white/10 transition-all"
                   >

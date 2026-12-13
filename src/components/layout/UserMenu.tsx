@@ -6,6 +6,7 @@ import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { trackEvent, EVENTS } from "@/lib/analytics";
 import { User, LogOut } from "lucide-react";
+import { loginHref } from "@/lib/authRedirect";
 
 interface UserMenuProps {
   isMobile?: boolean;
@@ -32,9 +33,13 @@ export default function UserMenu({ isMobile = false }: UserMenuProps) {
   }
 
   if (!session || !hasConsented) {
+    const callbackUrl =
+      typeof window === "undefined"
+        ? "/"
+        : `${window.location.pathname}${window.location.search}${window.location.hash}`;
     return (
       <Link
-        href="/profile"
+        href={loginHref(callbackUrl)}
         onClick={() => trackEvent(EVENTS.AUTH_LOGIN)}
         className="flex items-center gap-4 px-4 py-2 rounded-xl text-[13px] font-semibold text-white/55 hover:text-white hover:bg-white/5 transition-all duration-200"
       >

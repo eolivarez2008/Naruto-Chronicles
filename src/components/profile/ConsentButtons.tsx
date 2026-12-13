@@ -2,11 +2,14 @@
 
 import { useState } from "react";
 import { trackEvent, EVENTS } from "@/lib/analytics";
+import { safeCallbackUrl } from "@/lib/authRedirect";
 
 export default function ConsentButtons({
   userId: _userId,
+  callbackUrl = "/profile",
 }: {
   userId: string;
+  callbackUrl?: string;
 }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -18,7 +21,7 @@ export default function ConsentButtons({
       const res = await fetch("/api/auth/consent", { method: "POST" });
       if (res.ok) {
         trackEvent(EVENTS.AUTH_CONSENT_ACCEPT);
-        window.location.href = "/profile";
+        window.location.href = safeCallbackUrl(callbackUrl, "/profile");
         return;
       }
       const data = (await res.json().catch(() => null)) as

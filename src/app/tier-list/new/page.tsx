@@ -14,10 +14,12 @@ interface Props {
 
 export default async function NewTierListPage({ searchParams }: Props) {
   const session = await auth();
-  if (!session?.user) redirect("/profile?error=unauthenticated");
-
   const { pack } = await searchParams;
   const packId = pack ?? "all";
+  if (!session?.user) {
+    const callbackUrl = pack ? `/tier-list/new?pack=${encodeURIComponent(pack)}` : "/tier-list/new";
+    redirect(`/profile?callbackUrl=${encodeURIComponent(callbackUrl)}&error=unauthenticated`);
+  }
 
   return <TierListEditor packId={packId} mode="create" />;
 }

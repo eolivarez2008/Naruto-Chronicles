@@ -23,6 +23,7 @@ import {
 } from "lucide-react";
 import FilterToolbar from "@/components/ui/FilterToolbar";
 import type { FilterOption } from "@/components/ui/FilterToolbar";
+import { loginHref } from "@/lib/authRedirect";
 import { trackEvent, EVENTS } from "@/lib/analytics";
 
 type Tab = "mes-listes" | "decouvrir";
@@ -384,7 +385,7 @@ function MyListsSection({
           Crée un compte gratuit pour sauvegarder et partager tes classements.
         </p>
         <Link
-          href="/profile"
+          href={loginHref("/tier-list")}
           className="px-6 py-2.5 rounded-xl font-bold text-sm bg-naruto-orange hover:bg-[#e65500] text-white transition-all"
         >
           Se connecter
@@ -540,7 +541,7 @@ export default function TierListHomeClient({
     </button>
   ) : (
     <Link
-      href="/profile"
+      href={loginHref("/tier-list/new")}
       className="flex items-center gap-2 px-6 py-3 rounded-xl font-bold text-sm border border-naruto-orange/30 bg-naruto-orange/8 text-naruto-orange hover:bg-naruto-orange/15 transition-all shrink-0"
     >
       Connexion pour créer

@@ -4,6 +4,7 @@ import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import Link from "next/link";
 import { Heart } from "lucide-react";
+import { loginHref } from "@/lib/authRedirect";
 
 interface LoginPromptModalProps {
   isOpen: boolean;
@@ -15,6 +16,7 @@ export default function LoginPromptModal({
   onClose,
 }: LoginPromptModalProps) {
   if (typeof document === "undefined") return null;
+  const callbackUrl = `${window.location.pathname}${window.location.search}${window.location.hash}`;
 
   const modal = (
     <AnimatePresence>
@@ -48,7 +50,7 @@ export default function LoginPromptModal({
               </p>
               <div className="flex flex-col gap-3">
                 <Link
-                  href="/profile"
+                  href={loginHref(callbackUrl)}
                   className="w-full rounded-xl bg-orange-500 py-3 text-sm font-bold text-white transition-transform hover:scale-[1.02] active:scale-[0.98] text-center block"
                 >
                   Se connecter

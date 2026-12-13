@@ -20,9 +20,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function EditTierListPage({ params }: Props) {
   const session = await auth();
-  if (!session?.user) redirect("/profile?error=unauthenticated");
-
   const { id } = await params;
+  if (!session?.user) {
+    redirect(`/profile?callbackUrl=${encodeURIComponent(`/tier-list/${id}/edit`)}&error=unauthenticated`);
+  }
 
   const list = await prisma.tierList.findUnique({
     where: { id },

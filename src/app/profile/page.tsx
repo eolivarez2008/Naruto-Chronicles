@@ -20,6 +20,7 @@ import ConsentButtons from "@/components/profile/ConsentButtons";
 import ProfileTierLists from "@/components/profile/ProfileTierLists";
 import type { TierListCard } from "@/types/tierlist";
 import { enrichTiersDataBatch } from "@/lib/tierlist";
+import { safeCallbackUrl } from "@/lib/authRedirect";
 
 export const metadata: Metadata = {
   title: "Mon Profil",
@@ -76,10 +77,11 @@ async function mapLists(
 export default async function ProfilePage({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string }>;
+  searchParams: Promise<{ error?: string; callbackUrl?: string }>;
 }) {
   const session = await auth();
   const params = await searchParams;
+  const callbackUrl = safeCallbackUrl(params.callbackUrl, "/profile");
 
   if (!session?.user) {
     const loginCharacters = await prisma.character.findMany({
@@ -88,7 +90,13 @@ export default async function ProfilePage({
       orderBy: { popularity: "desc" },
       take: 48,
     });
-    return <LoginPage error={params.error} characters={loginCharacters} />;
+    return (
+      <LoginPage
+        error={params.error}
+        callbackUrl={callbackUrl}
+        characters={loginCharacters}
+      />
+    );
   }
 
   const user = await prisma.user.findUnique({
@@ -105,7 +113,10 @@ export default async function ProfilePage({
   });
 
   if (!user) redirect("/profile");
-  if (!user.consentGiven) return <ConsentPage userId={user.id} />;
+  if (!user.consentGiven) {
+    return <ConsentPage userId={user.id} callbackUrl={callbackUrl} />;
+  }
+  if (params.callbackUrl) redirect(safeCallbackUrl(params.callbackUrl));
 
   const currentUserId = user.id;
 
@@ -247,7 +258,13 @@ export default async function ProfilePage({
 
 // --- Pages Secondaires (Consentement / Login) ---
 
-function ConsentPage({ userId }: { userId: string }) {
+function ConsentPage({
+  userId,
+  callbackUrl,
+}: {
+  userId: string;
+  callbackUrl: string;
+}) {
   const permissions = [
     {
       t: "Identité",
@@ -311,7 +328,7 @@ function ConsentPage({ userId }: { userId: string }) {
             .
           </p>
           <div>
-            <ConsentButtons userId={userId} />
+            <ConsentButtons userId={userId} callbackUrl={callbackUrl} />
           </div>
         </div>
       </div>
@@ -321,9 +338,11 @@ function ConsentPage({ userId }: { userId: string }) {
 
 function LoginPage({
   error,
+  callbackUrl,
   characters = [],
 }: {
   error?: string;
+  callbackUrl: string;
   characters: { name: string; image: string | null }[];
 }) {
   // Deux rangées décalées, chacune dupliquée pour le loop sans couture
@@ -467,7 +486,9 @@ function LoginPage({
             <form
               action={async () => {
                 "use server";
-                await signIn("google", { redirectTo: "/profile" });
+                await signIn("google", {
+                  redirectTo: `/profile?callbackUrl=${encodeURIComponent(callbackUrl)}`,
+                });
               }}
             >
               <button
