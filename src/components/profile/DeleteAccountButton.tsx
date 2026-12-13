@@ -7,16 +7,25 @@ import { trackEvent, EVENTS } from "@/lib/analytics";
 export default function DeleteAccountButton() {
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const handleDelete = async () => {
     setLoading(true);
+    setError(null);
     try {
       const res = await fetch("/api/auth/profile", { method: "DELETE" });
       if (res.ok) {
         trackEvent(EVENTS.AUTH_DELETE);
         window.location.href = "/?deleted=1";
+        return;
       }
+      const data = (await res.json().catch(() => null)) as
+        | { error?: string }
+        | null;
+      setError(data?.error ?? "Impossible de supprimer le compte.");
     } catch {
+      setError("Erreur réseau. Réessaie.");
+    } finally {
       setLoading(false);
     }
   };
@@ -51,6 +60,9 @@ export default function DeleteAccountButton() {
             </div>
 
             <div className="flex flex-col gap-3">
+              {error && (
+                <p className="text-center text-xs text-red-400">{error}</p>
+              )}
               <button
                 onClick={handleDelete}
                 disabled={loading}

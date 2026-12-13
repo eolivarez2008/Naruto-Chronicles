@@ -93,6 +93,7 @@ export default function TierListEditor({
   const dndId = useId();
 
   const [title, setTitle] = useState(initialData?.title ?? "");
+  const [isPublic, setIsPublic] = useState(initialData?.isPublic ?? true);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
@@ -268,7 +269,7 @@ export default function TierListEditor({
     }));
     const payload: SaveTierListPayload = {
       title: title.trim(),
-      isPublic: true,
+      isPublic,
       packUsed: packId,
       tiers: normalizedTiers,
     };
@@ -336,6 +337,18 @@ export default function TierListEditor({
             className="flex-1 bg-transparent text-white font-bold text-sm focus:outline-none placeholder:text-white/20 min-w-0"
           />
           <div className="flex items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              onClick={() => setIsPublic((value) => !value)}
+              aria-pressed={isPublic}
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all cursor-pointer ${
+                isPublic
+                  ? "border-naruto-orange/30 bg-naruto-orange/10 text-naruto-orange"
+                  : "border-white/10 bg-white/5 text-white/50"
+              }`}
+            >
+              {isPublic ? "Publique" : "Privée"}
+            </button>
             {mode === "create" && (
               <button
                 onClick={() => router.push("/tier-list")}
