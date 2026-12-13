@@ -1,12 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { Prisma } from "@/generated/prisma/client";
+import { boundedInt, positiveInt } from "@/lib/apiValidation";
 
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
 
-  const page = Math.max(1, parseInt(searchParams.get("page") ?? "1"));
-  const limit = Math.min(60, parseInt(searchParams.get("limit") ?? "40"));
+  const page = positiveInt(searchParams.get("page"), 1);
+  const limit = boundedInt(searchParams.get("limit"), 40, 60);
   const search = searchParams.get("search")?.trim() ?? "";
   const rank = searchParams.get("rank") ?? "";
   const sortParam = searchParams.get("sort") ?? "popularity";

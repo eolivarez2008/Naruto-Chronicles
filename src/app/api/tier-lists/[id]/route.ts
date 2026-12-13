@@ -20,6 +20,23 @@ function normalizeTier(t: TierRank): TierRank {
   };
 }
 
+function isValidTier(t: unknown): t is TierRank {
+  if (!t || typeof t !== "object") return false;
+  const tier = t as Record<string, unknown>;
+  return (
+    typeof tier.id === "string" &&
+    typeof tier.label === "string" &&
+    tier.label.length <= 50 &&
+    typeof tier.color === "string" &&
+    /^#[0-9a-f]{6}$/i.test(tier.color) &&
+    Array.isArray(tier.characterIds) &&
+    tier.characterIds.length <= 500 &&
+    tier.characterIds.every(
+      (id) => typeof id === "number" && Number.isInteger(id) && id > 0,
+    )
+  );
+}
+
 function safeParseTiers(tiersData: string): TierRank[] {
   try {
     const raw = JSON.parse(tiersData) as unknown;
@@ -167,8 +184,28 @@ export async function PATCH(
 
   const { title, isPublic, tiers } = body;
 
-  if (title !== undefined && (!title?.trim() || title.length > 100)) {
+  if (
+    title !== undefined &&
+    (typeof title !== "string" || !title.trim() || title.length > 100)
+  ) {
     return NextResponse.json({ error: "Titre invalide." }, { status: 400 });
+  }
+  if (isPublic !== undefined && typeof isPublic !== "boolean") {
+    return NextResponse.json({ error: "Visibilité invalide." }, { status: 400 });
+  }
+  if (tiers !== undefined) {
+    if (!Array.isArray(tiers)) {
+      return NextResponse.json({ error: "Tiers invalides." }, { status: 400 });
+    }
+    if (tiers.length > 100) {
+      return NextResponse.json({ error: "Trop de rangs." }, { status: 400 });
+    }
+    if (tiers.some((tier) => !isValidTier(tier))) {
+      return NextResponse.json(
+        { error: "Structure des tiers invalide." },
+        { status: 400 },
+      );
+    }
   }
 
   const normalizedTiersData =

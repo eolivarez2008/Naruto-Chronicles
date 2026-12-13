@@ -8,6 +8,7 @@ import type {
   TierRank,
 } from "@/types/tierlist";
 import { Prisma } from "@/generated/prisma/client";
+import { boundedInt, positiveInt } from "@/lib/apiValidation";
 
 async function enrichTiersData(tiersData: string): Promise<string> {
   let tiers: TierRank[] = [];
@@ -67,10 +68,14 @@ function isValidTier(t: unknown): t is TierRank {
   return (
     typeof o.id === "string" &&
     typeof o.label === "string" &&
+    o.label.length <= 50 &&
     typeof o.color === "string" &&
+    /^#[0-9a-f]{6}$/i.test(o.color) &&
     Array.isArray(o.characterIds) &&
+    (o.characterIds as unknown[]).length <= 500 &&
     (o.characterIds as unknown[]).every(
-      (id) => typeof id === "number" && !isNaN(id),
+      (id) =>
+        typeof id === "number" && Number.isInteger(id) && (id as number) > 0,
     )
   );
 }
@@ -90,8 +95,8 @@ function normalizeTier(t: TierRank): TierRank {
 
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
-  const page = Math.max(1, parseInt(searchParams.get("page") ?? "1"));
-  const limit = Math.min(24, parseInt(searchParams.get("limit") ?? "12"));
+  const page = positiveInt(searchParams.get("page"), 1);
+  const limit = boundedInt(searchParams.get("limit"), 12, 24);
   const sort = searchParams.get("sort") ?? "recent";
   const pack = searchParams.get("pack") ?? "all";
   const userId = searchParams.get("userId") ?? "";
@@ -205,7 +210,7 @@ export async function POST(req: NextRequest) {
 
   const { title, isPublic, packUsed, tiers } = body;
 
-  if (!title?.trim())
+  if (typeof title !== "string" || !title.trim())
     return NextResponse.json(
       { error: "Le titre est requis." },
       { status: 400 },
@@ -217,6 +222,13 @@ export async function POST(req: NextRequest) {
     );
   if (!Array.isArray(tiers))
     return NextResponse.json({ error: "Tiers invalides." }, { status: 400 });
+  if (tiers.length > 100)
+    return NextResponse.json({ error: "Trop de rangs." }, { status: 400 });
+  if (typeof isPublic !== "undefined" && typeof isPublic !== "boolean")
+    return NextResponse.json({ error: "Visibilité invalide." }, { status: 400 });
+  if (typeof packUsed !== "undefined" &&
+      (typeof packUsed !== "string" || packUsed.length > 50))
+    return NextResponse.json({ error: "Pack invalide." }, { status: 400 });
 
   const invalidTier = tiers.find((t) => !isValidTier(t));
   if (invalidTier) {

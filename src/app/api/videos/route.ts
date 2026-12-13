@@ -4,12 +4,13 @@ import { Prisma } from "@/generated/prisma/client";
 import type { VideoCard, VideoSortField } from "@/types/videos";
 import { VIDEO_CATEGORIES } from "@/types/videos";
 import { auth } from "@/auth";
+import { boundedInt, positiveInt } from "@/lib/apiValidation";
 
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
 
-  const page = Math.max(1, parseInt(searchParams.get("page") ?? "1"));
-  const limit = Math.min(24, parseInt(searchParams.get("limit") ?? "12"));
+  const page = positiveInt(searchParams.get("page"), 1);
+  const limit = boundedInt(searchParams.get("limit"), 12, 24);
   const search = searchParams.get("search")?.trim() ?? "";
   const category = searchParams.get("category") ?? "";
   const sort = (searchParams.get("sort") ?? "recent") as VideoSortField;

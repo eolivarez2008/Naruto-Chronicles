@@ -24,36 +24,33 @@ export async function POST(
     if (!video)
       return NextResponse.json({ error: "Video not found" }, { status: 404 });
 
-    const existing = await prisma.videoLike.findFirst({
-      where: { videoId, userId },
-    });
+    const { liked, finalLikesCount } = await prisma.$transaction(
+      async (tx) => {
+        const existing = await tx.videoLike.findUnique({
+          where: { videoId_userId: { videoId, userId } },
+        });
 
-    let liked: boolean;
-    let finalLikesCount: number;
+        let liked: boolean;
+        if (existing) {
+          await tx.videoLike.delete({ where: { id: existing.id } });
+          liked = false;
+        } else {
+          await tx.videoLike.create({
+            data: { videoId, userId, ipHash: `auth_${userId}` },
+          });
+          liked = true;
+        }
 
-    if (existing) {
-      await prisma.$transaction([
-        prisma.videoLike.delete({ where: { id: existing.id } }),
-        prisma.video.update({
+        const finalLikesCount = await tx.videoLike.count({
+          where: { videoId },
+        });
+        await tx.video.update({
           where: { id: videoId },
-          data: { likesCount: { decrement: 1 } },
-        }),
-      ]);
-      liked = false;
-    } else {
-      await prisma.$transaction([
-        prisma.videoLike.create({
-          data: { videoId, userId, ipHash: `auth_${userId}` },
-        }),
-        prisma.video.update({
-          where: { id: videoId },
-          data: { likesCount: { increment: 1 } },
-        }),
-      ]);
-      liked = true;
-    }
-
-    finalLikesCount = await prisma.videoLike.count({ where: { videoId } });
+          data: { likesCount: finalLikesCount },
+        });
+        return { liked, finalLikesCount };
+      },
+    );
 
     const response: VideoLikeResponse = { liked, likesCount: finalLikesCount };
     return NextResponse.json(response);

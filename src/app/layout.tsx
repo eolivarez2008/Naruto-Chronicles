@@ -55,11 +55,14 @@ export default function RootLayout({
           <Footer />
         </SessionProvider>
         <CookieBanner />
-        <Script
-          src={`${process.env.NEXT_PUBLIC_UMAMI_URL ?? "..."}/script.js`}
-          data-website-id={process.env.NEXT_PUBLIC_UMAMI_WEBSITE_ID}
-          strategy="afterInteractive"
-        />
+        {process.env.NEXT_PUBLIC_UMAMI_URL &&
+          process.env.NEXT_PUBLIC_UMAMI_WEBSITE_ID && (
+            <Script
+              src={`${process.env.NEXT_PUBLIC_UMAMI_URL.replace(/\/$/, "")}/script.js`}
+              data-website-id={process.env.NEXT_PUBLIC_UMAMI_WEBSITE_ID}
+              strategy="afterInteractive"
+            />
+          )}
       </body>
     </html>
   );

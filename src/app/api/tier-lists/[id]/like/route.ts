@@ -25,21 +25,24 @@ export async function POST(
     if (!list)
       return NextResponse.json({ error: "Not found" }, { status: 404 });
 
-    const existing = await prisma.tierListLike.findUnique({
-      where: { tierListId_userId: { tierListId, userId } },
-    });
+    const { liked, likesCount } = await prisma.$transaction(async (tx) => {
+      const existing = await tx.tierListLike.findUnique({
+        where: { tierListId_userId: { tierListId, userId } },
+      });
 
-    let liked: boolean;
-    if (existing) {
-      await prisma.tierListLike.delete({ where: { id: existing.id } });
-      liked = false;
-    } else {
-      await prisma.tierListLike.create({ data: { tierListId, userId } });
-      liked = true;
-    }
+      let liked: boolean;
+      if (existing) {
+        await tx.tierListLike.delete({ where: { id: existing.id } });
+        liked = false;
+      } else {
+        await tx.tierListLike.create({ data: { tierListId, userId } });
+        liked = true;
+      }
 
-    const likesCount = await prisma.tierListLike.count({
-      where: { tierListId },
+      const likesCount = await tx.tierListLike.count({
+        where: { tierListId },
+      });
+      return { liked, likesCount };
     });
 
     const response: TierListLikeResponse = { liked, likesCount };

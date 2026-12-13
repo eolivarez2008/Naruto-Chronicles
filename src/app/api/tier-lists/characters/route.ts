@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { Prisma } from "@/generated/prisma/client";
 import type { TierListCharacter } from "@/types/tierlist";
+import { boundedInt, positiveInt } from "@/lib/apiValidation";
 
 function mapCharacters(
   chars: Array<{
@@ -42,8 +43,8 @@ export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
   const pack = searchParams.get("pack") ?? "all";
   const search = searchParams.get("search") ?? "";
-  const page = Math.max(1, parseInt(searchParams.get("page") ?? "1"));
-  const limit = Math.min(100, parseInt(searchParams.get("limit") ?? "60"));
+  const page = positiveInt(searchParams.get("page"), 1);
+  const limit = boundedInt(searchParams.get("limit"), 60, 100);
   const skip = (page - 1) * limit;
 
   try {

@@ -58,6 +58,13 @@ export async function POST(req: Request) {
       { status: 500 },
     );
   }
+  if (!TURNSTILE_SECRET) {
+    console.error("[contact] TURNSTILE_SECRET_KEY manquant");
+    return NextResponse.json(
+      { error: "Configuration serveur incorrecte." },
+      { status: 500 },
+    );
+  }
 
   let body: {
     name?: string;
@@ -99,24 +106,27 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Email invalide." }, { status: 400 });
   }
 
-  if (TURNSTILE_SECRET) {
-    if (!captchaToken) {
-      return NextResponse.json(
-        { error: "Vérification de sécurité manquante." },
-        { status: 400 },
-      );
-    }
-    const ip =
-      req.headers.get("cf-connecting-ip") ??
-      req.headers.get("x-forwarded-for") ??
-      "unknown";
-    const valid = await verifyTurnstile(captchaToken, ip);
-    if (!valid) {
-      return NextResponse.json(
-        { error: "Vérification de sécurité échouée." },
-        { status: 400 },
-      );
-    }
+  if (!captchaToken) {
+    return NextResponse.json(
+      { error: "Vérification de sécurité manquante." },
+      { status: 400 },
+    );
+  }
+  const ip =
+    req.headers.get("cf-connecting-ip") ??
+    req.headers.get("x-forwarded-for") ??
+    "unknown";
+  let valid = false;
+  try {
+    valid = await verifyTurnstile(captchaToken, ip);
+  } catch (err) {
+    console.error("[contact] Turnstile verification error:", err);
+  }
+  if (!valid) {
+    return NextResponse.json(
+      { error: "Vérification de sécurité échouée." },
+      { status: 400 },
+    );
   }
 
   const discordRes = await fetch(DISCORD_CONTACT_WEBHOOK_URL, {
