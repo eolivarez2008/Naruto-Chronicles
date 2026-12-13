@@ -463,7 +463,12 @@ function MyListsSection({
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
           {current.map((l, i) => (
             <div key={l.id} className="relative group">
-              <TierListCardItem list={l} index={i} onLikeToggle={handleLike} />
+              <TierListCardItem
+                list={l}
+                index={i}
+                onLikeToggle={handleLike}
+                showVisibility={subTab === "creees"}
+              />
               {subTab === "creees" && (
                 <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity z-10">
                   <Link

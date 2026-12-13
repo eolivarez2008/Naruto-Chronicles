@@ -8,12 +8,13 @@ import LoginPromptModal from "@/components/ui/LoginPromptModal";
 import SafeImage from "@/components/ui/SafeImage";
 import { TIER_LIST_PACKS } from "@/types/tierlist";
 import type { TierListCard, TierRank } from "@/types/tierlist";
-import { Globe2, Heart, Lock, Pencil } from "lucide-react";
+import { Heart, Lock, Pencil } from "lucide-react";
 
 interface TierListCardProps {
   list: TierListCard & { tiersData?: string };
   index?: number;
   showEdit?: boolean;
+  showVisibility?: boolean;
   onLikeToggle?: (id: string, liked: boolean, newCount: number) => void;
 }
 
@@ -132,6 +133,7 @@ export default function TierListCardItem({
   list,
   index = 0,
   showEdit = false,
+  showVisibility = false,
   onLikeToggle,
 }: TierListCardProps) {
   const [showLogin, setShowLogin] = useState(false);
@@ -189,17 +191,15 @@ export default function TierListCardItem({
                 </div>
               );
             })()}
-            <div
-              className={`absolute top-2.5 right-2.5 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-bold shadow-lg shadow-black/20 ${
-                list.isPublic
-                  ? "border border-emerald-400/25 bg-emerald-500/15 text-emerald-300"
-                  : "border border-white/10 bg-black/70 text-white/55"
-              }`}
-              title={list.isPublic ? "Visible publiquement" : "Visible uniquement par toi"}
-            >
-              {list.isPublic ? <Globe2 size={11} /> : <Lock size={11} />}
-              {list.isPublic ? "Publique" : "Privée"}
-            </div>
+            {showVisibility && !list.isPublic && (
+              <div
+                className="absolute bottom-2.5 right-2.5 inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-black/75 px-2.5 py-1 text-[10px] font-bold text-white/55 shadow-lg shadow-black/20 backdrop-blur"
+                title="Visible uniquement par toi"
+              >
+                <Lock size={11} />
+                Privée
+              </div>
+            )}
           </div>
         </Link>
 

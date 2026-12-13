@@ -88,6 +88,7 @@ export default function ProfileTierLists({
             items={myCreatedLists}
             emptyText="Tu n'as pas encore créé de Tier List."
             showEdit
+            showVisibility
           />
         )}
         {tab === "liked" && (
@@ -117,16 +118,24 @@ function Grid({
   items,
   emptyText,
   showEdit = false,
+  showVisibility = false,
 }: {
   items: Array<TierListCard & { tiersData: string }>;
   emptyText: string;
   showEdit?: boolean;
+  showVisibility?: boolean;
 }) {
   if (items.length === 0) return <EmptyState text={emptyText} />;
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
       {items.map((l, i) => (
-        <TierListCardItem key={l.id} list={l} index={i} showEdit={showEdit} />
+        <TierListCardItem
+          key={l.id}
+          list={l}
+          index={i}
+          showEdit={showEdit}
+          showVisibility={showVisibility}
+        />
       ))}
     </div>
   );
